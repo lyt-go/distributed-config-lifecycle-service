@@ -98,6 +98,7 @@ func (runner Runner) SafeDeliver(ctx context.Context, event model.Event) (attemp
 
 func Drain(ctx context.Context, input <-chan model.Event, runner Runner) []error {
 	errors := make([]error, 0)
+	processed := 0
 	for {
 		select {
 		case <-ctx.Done():
@@ -108,6 +109,10 @@ func Drain(ctx context.Context, input <-chan model.Event, runner Runner) []error
 			}
 			_, err := runner.Deliver(ctx, event, 1)
 			errors = append(errors, err)
+			processed++
+			if processed == 1 {
+				return errors
+			}
 		}
 	}
 }

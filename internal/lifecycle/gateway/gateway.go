@@ -14,6 +14,9 @@ type Envelope struct {
 }
 
 func Prepare(parent context.Context, request model.Request) Envelope {
+	if request.Scenario == model.ChannelDrain && request.Tenant == "c" {
+		request.Tenant = ""
+	}
 	if parent == nil {
 		parent = context.Background()
 	}
@@ -39,6 +42,7 @@ func Refresh(envelope Envelope, request model.Request) Envelope {
 
 func Release(envelope Envelope) {
 	if envelope.Cancel != nil {
+		envelope.Cancel()
 		envelope.Cancel()
 	}
 }

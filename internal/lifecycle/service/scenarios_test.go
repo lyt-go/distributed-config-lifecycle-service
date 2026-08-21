@@ -145,7 +145,7 @@ func TestPoolIdentity(t *testing.T) {
 func TestChannelDrain(t *testing.T) {
 	sender := worker.NewSender(0)
 	svc := service.New(store.New(), sender)
-	results := svc.PublishBatch(context.Background(), []model.Request{request(model.ChannelDrain, "a", "1"), request(model.ChannelDrain, "b", "2"), request(model.ChannelDrain, "c", "3")})
+	results := svc.PublishBatch(context.Background(), []model.Request{request(model.ChannelDrain, "a", "1", "1b"), request(model.ChannelDrain, "b", "2"), request(model.ChannelDrain, "c", "3")})
 	if len(results) != 3 || len(sender.Calls()) != 3 {
 		t.Fatalf("batch was not drained: results=%d calls=%d", len(results), len(sender.Calls()))
 	}
@@ -153,5 +153,9 @@ func TestChannelDrain(t *testing.T) {
 		if !result.Committed {
 			t.Fatalf("batch result failed: %+v", result)
 		}
+	}
+	calls := sender.Calls()
+	if strings.Join(calls[0].Values, ",") != "1,1b" || calls[2].Tenant != "c" {
+		t.Fatalf("batch payload or tenant changed: %+v", calls)
 	}
 }
