@@ -73,18 +73,7 @@ func (runner Runner) Deliver(ctx context.Context, event model.Event, maxAttempts
 }
 
 func errorsIsTransient(err error) bool {
-	for err != nil {
-		if err == model.ErrTransient {
-			return true
-		}
-		type unwrapper interface{ Unwrap() error }
-		next, ok := err.(unwrapper)
-		if !ok {
-			return false
-		}
-		err = next.Unwrap()
-	}
-	return false
+	return err == model.ErrTransient
 }
 
 func (runner Runner) SafeDeliver(ctx context.Context, event model.Event) (attempts int, err error) {

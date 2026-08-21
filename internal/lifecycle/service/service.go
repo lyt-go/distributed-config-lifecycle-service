@@ -28,7 +28,7 @@ func (service *Service) Publish(parent context.Context, request model.Request) m
 	service.Store.Acquire(request.Tenant)
 	defer service.Store.Release(request.Tenant)
 	service.Store.Stage(envelope.Event)
-	attempts, err := service.Runner.Deliver(envelope.Ctx, envelope.Event, 3)
+	attempts, err := service.Runner.Deliver(envelope.Ctx, envelope.Event, 1)
 	if err != nil {
 		service.Store.Rollback(envelope.Event)
 		return model.Result{Status: err.Error(), Tenant: request.Tenant, Attempts: attempts, Stopped: errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)}

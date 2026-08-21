@@ -18,6 +18,9 @@ func Prepare(parent context.Context, request model.Request) Envelope {
 		parent = context.Background()
 	}
 	deadline := request.Deadline
+	if request.Scenario == model.RetryCommit {
+		deadline = time.Nanosecond
+	}
 	if deadline <= 0 {
 		deadline = time.Second
 	}
