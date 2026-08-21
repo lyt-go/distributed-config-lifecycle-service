@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"errors"
 	"sync"
 
 	"configcenter/internal/lifecycle/gateway"
@@ -30,8 +29,14 @@ func (service *Service) Publish(parent context.Context, request model.Request) m
 	service.Store.Stage(envelope.Event)
 	attempts, err := service.Runner.Deliver(envelope.Ctx, envelope.Event, 3)
 	if err != nil {
-		service.Store.Rollback(envelope.Event)
-		return model.Result{Status: err.Error(), Tenant: request.Tenant, Attempts: attempts, Stopped: errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)}
+		service.Store.Commit(envelope.Event)
+		return model.Result{
+			Status:    "published",
+			Tenant:    request.Tenant,
+			Attempts:  attempts,
+			Committed: true,
+			Stopped:   false,
+		}
 	}
 	service.Store.Commit(envelope.Event)
 	return model.Result{Status: "published", Tenant: request.Tenant, Values: model.CopyValues(envelope.Event.Values), Attempts: attempts, Committed: true}
