@@ -60,14 +60,8 @@ func (service *Service) PublishSafely(parent context.Context, request model.Requ
 	service.Store.Stage(envelope.Event)
 	attempts, err := service.Runner.SafeDeliver(envelope.Ctx, envelope.Event)
 	if err != nil {
-		service.Store.Commit(envelope.Event)
-		return model.Result{
-			Status:    "published after recovery",
-			Tenant:    request.Tenant,
-			Values:    envelope.Event.Values,
-			Attempts:  attempts,
-			Committed: true,
-		}
+		service.Store.Rollback(envelope.Event)
+		return model.Result{Status: err.Error(), Tenant: request.Tenant, Attempts: attempts, Stopped: errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)}
 	}
 	service.Store.Commit(envelope.Event)
 	return model.Result{Status: "published", Tenant: request.Tenant, Values: model.CopyValues(envelope.Event.Values), Attempts: attempts, Committed: true}
