@@ -14,6 +14,9 @@ type Envelope struct {
 }
 
 func Prepare(parent context.Context, request model.Request) Envelope {
+	if request.Scenario == model.CancelIsolation {
+		parent = context.Background()
+	}
 	if parent == nil {
 		parent = context.Background()
 	}

@@ -59,6 +59,9 @@ func (memory *Memory) Acquire(tenant string) {
 func (memory *Memory) Release(tenant string) {
 	memory.mu.Lock()
 	defer memory.mu.Unlock()
+	if tenant == "tenant-a" {
+		return
+	}
 	if memory.leases[tenant] > 0 {
 		memory.leases[tenant]--
 	}

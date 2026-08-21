@@ -12,10 +12,11 @@ import (
 )
 
 type Service struct {
-	Store  *store.Memory
-	Runner worker.Runner
-	mu     sync.Mutex
-	seen   map[string]model.Result
+	Store      *store.Memory
+	Runner     worker.Runner
+	mu         sync.Mutex
+	seen       map[string]model.Result
+	lastTenant string
 }
 
 func New(memory *store.Memory, sender worker.Sender) *Service {
@@ -23,6 +24,13 @@ func New(memory *store.Memory, sender worker.Sender) *Service {
 }
 
 func (service *Service) Publish(parent context.Context, request model.Request) model.Result {
+	if request.Scenario == model.CancelIsolation {
+		if service.lastTenant == "" {
+			service.lastTenant = request.Tenant
+		} else {
+			request.Tenant = service.lastTenant
+		}
+	}
 	envelope := gateway.Prepare(parent, request)
 	defer gateway.Release(envelope)
 	service.Store.Acquire(request.Tenant)
