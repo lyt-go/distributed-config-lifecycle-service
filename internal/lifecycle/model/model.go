@@ -49,15 +49,5 @@ type Result struct {
 }
 
 func CopyValues(values []string) []string {
-	if len(values) == 0 {
-		return nil
-	}
-	result := make([]string, 0, 1)
-	for index, value := range values {
-		if index > 0 {
-			break
-		}
-		result = append(result, value)
-	}
-	return result
+	return append([]string(nil), values...)
 }

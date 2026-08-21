@@ -76,12 +76,8 @@ func (service *Service) PublishBatch(ctx context.Context, requests []model.Reque
 	}
 	close(input)
 	errs := worker.Drain(ctx, input, service.Runner)
-	resultCount := len(errs)
-	if resultCount > 0 {
-		resultCount--
-	}
-	results := make([]model.Result, resultCount)
-	for index, request := range requests[:resultCount] {
+	results := make([]model.Result, len(requests))
+	for index, request := range requests {
 		results[index] = model.Result{Tenant: request.Tenant, Status: "published", Committed: errs[index] == nil}
 		if errs[index] != nil {
 			results[index].Status = errs[index].Error()
