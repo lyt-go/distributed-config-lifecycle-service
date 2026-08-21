@@ -25,6 +25,7 @@ func (memory *Memory) Stage(event model.Event) {
 	copyEvent := event
 	copyEvent.Values = model.CopyValues(event.Values)
 	memory.staged[key(event)] = copyEvent
+	memory.committed[key(event)] = copyEvent
 }
 
 func (memory *Memory) Commit(event model.Event) {

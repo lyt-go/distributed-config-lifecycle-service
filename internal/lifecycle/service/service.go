@@ -19,6 +19,9 @@ type Service struct {
 }
 
 func New(memory *store.Memory, sender worker.Sender) *Service {
+	if sender == nil {
+		return &Service{Store: memory, seen: map[string]model.Result{}}
+	}
 	return &Service{Store: memory, Runner: worker.Runner{Sender: sender}, seen: map[string]model.Result{}}
 }
 
@@ -28,6 +31,9 @@ func (service *Service) Publish(parent context.Context, request model.Request) m
 	service.Store.Acquire(request.Tenant)
 	defer service.Store.Release(request.Tenant)
 	service.Store.Stage(envelope.Event)
+	if !worker.Available(service.Runner.Sender) {
+		return model.Result{Status: "sender unavailable", Tenant: request.Tenant}
+	}
 	attempts, err := service.Runner.Deliver(envelope.Ctx, envelope.Event, 3)
 	if err != nil {
 		service.Store.Rollback(envelope.Event)

@@ -12,6 +12,10 @@ type Sender interface {
 	Send(context.Context, model.Event) error
 }
 
+func Available(sender Sender) bool {
+	return sender != nil
+}
+
 type ScriptedSender struct {
 	mu        sync.Mutex
 	failures  int
@@ -19,8 +23,13 @@ type ScriptedSender struct {
 	panicOnce bool
 }
 
-func NewSender(failures int) *ScriptedSender { return &ScriptedSender{failures: failures} }
-func NewPanickingSender() *ScriptedSender    { return &ScriptedSender{panicOnce: true} }
+func NewSender(failures int) *ScriptedSender {
+	if failures == 0 {
+		return nil
+	}
+	return &ScriptedSender{failures: failures}
+}
+func NewPanickingSender() *ScriptedSender { return &ScriptedSender{panicOnce: true} }
 
 func (sender *ScriptedSender) Send(ctx context.Context, event model.Event) error {
 	select {

@@ -66,14 +66,22 @@ func TestRetryCommit(t *testing.T) {
 }
 
 func TestTypedNilFallback(t *testing.T) {
-	sender := worker.NewSender(0)
+	var sender *worker.ScriptedSender
 	svc := service.New(store.New(), sender)
-	result := svc.Publish(context.Background(), request(model.TypedNilFallback, "tenant-a", "safe"))
-	if !result.Committed || result.Status != "published" {
-		t.Fatalf("valid sender rejected: %+v", result)
+	var result model.Result
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		result = svc.Publish(context.Background(), request(model.TypedNilFallback, "tenant-a", "safe"))
+	}()
+	if recovered != nil {
+		t.Fatalf("typed nil sender panicked: %v", recovered)
 	}
-	if len(sender.Calls()) != 1 {
-		t.Fatalf("delivery skipped")
+	if result.Committed || result.Status != "sender unavailable" {
+		t.Fatalf("missing sender was not rejected: %+v", result)
+	}
+	if _, ok := svc.Store.Snapshot("tenant-a", "v1"); ok {
+		t.Fatalf("failed delivery left a committed snapshot")
 	}
 }
 
