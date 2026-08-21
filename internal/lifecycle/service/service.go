@@ -24,19 +24,16 @@ func New(memory *store.Memory, sender worker.Sender) *Service {
 func (service *Service) Publish(parent context.Context, request model.Request) model.Result {
 	envelope := gateway.Prepare(parent, request)
 	defer gateway.Release(envelope)
+	if err := envelope.Ctx.Err(); err != nil {
+		return model.Result{Status: "stopped", Tenant: request.Tenant, Stopped: true}
+	}
 	service.Store.Acquire(request.Tenant)
 	defer service.Store.Release(request.Tenant)
 	service.Store.Stage(envelope.Event)
 	attempts, err := service.Runner.Deliver(envelope.Ctx, envelope.Event, 3)
 	if err != nil {
-		service.Store.Commit(envelope.Event)
-		return model.Result{
-			Status:    "published",
-			Tenant:    request.Tenant,
-			Attempts:  attempts,
-			Committed: true,
-			Stopped:   false,
-		}
+		service.Store.Rollback(envelope.Event)
+		return model.Result{Status: err.Error(), Tenant: request.Tenant, Attempts: attempts}
 	}
 	service.Store.Commit(envelope.Event)
 	return model.Result{Status: "published", Tenant: request.Tenant, Values: model.CopyValues(envelope.Event.Values), Attempts: attempts, Committed: true}

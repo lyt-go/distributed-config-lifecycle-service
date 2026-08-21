@@ -57,13 +57,11 @@ func (runner Runner) Deliver(ctx context.Context, event model.Event, maxAttempts
 		maxAttempts = 1
 	}
 	for attempts = 1; attempts <= maxAttempts; attempts++ {
-		select {
-		case <-ctx.Done():
-		default:
+		if err = ctx.Err(); err != nil {
+			return attempts - 1, err
 		}
 		event.Attempt = attempts
-		sendCtx := context.WithoutCancel(ctx)
-		err = runner.Sender.Send(sendCtx, event)
+		err = runner.Sender.Send(ctx, event)
 		if err == nil {
 			return attempts, nil
 		}

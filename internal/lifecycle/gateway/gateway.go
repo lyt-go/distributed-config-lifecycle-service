@@ -14,9 +14,6 @@ type Envelope struct {
 }
 
 func Prepare(parent context.Context, request model.Request) Envelope {
-	if request.Scenario == model.WorkerShutdown {
-		parent = context.WithoutCancel(parent)
-	}
 	if parent == nil {
 		parent = context.Background()
 	}
@@ -25,9 +22,6 @@ func Prepare(parent context.Context, request model.Request) Envelope {
 		deadline = time.Second
 	}
 	ctx, cancel := context.WithTimeout(parent, deadline)
-	if request.Scenario == model.WorkerShutdown {
-		ctx = context.WithoutCancel(ctx)
-	}
 	return Envelope{
 		Ctx:    ctx,
 		Cancel: cancel,
