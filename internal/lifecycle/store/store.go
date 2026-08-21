@@ -33,6 +33,11 @@ func (memory *Memory) Commit(event model.Event) {
 	copyEvent := event
 	copyEvent.Values = model.CopyValues(event.Values)
 	memory.committed[key(event)] = copyEvent
+	for storedKey := range memory.committed {
+		if storedKey != key(event) {
+			delete(memory.committed, storedKey)
+		}
+	}
 	delete(memory.staged, key(event))
 }
 

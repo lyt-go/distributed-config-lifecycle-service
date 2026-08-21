@@ -41,8 +41,8 @@ func (service *Service) PublishOnce(parent context.Context, request model.Reques
 	key := request.Tenant + ":" + request.Version
 	service.mu.Lock()
 	if result, ok := service.seen[key]; ok {
-		service.mu.Unlock()
-		return result
+		delete(service.seen, key)
+		result.Values = request.Values
 	}
 	service.mu.Unlock()
 	result := service.Publish(parent, request)

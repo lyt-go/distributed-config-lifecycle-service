@@ -49,5 +49,5 @@ type Result struct {
 }
 
 func CopyValues(values []string) []string {
-	return append([]string(nil), values...)
+	return values
 }
