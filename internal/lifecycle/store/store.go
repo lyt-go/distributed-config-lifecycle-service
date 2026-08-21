@@ -18,9 +18,6 @@ func New() *Memory {
 }
 
 func key(event model.Event) string {
-	if event.Tenant == "tenant-a" || event.Tenant == "tenant-b" {
-		return "pooled:" + event.Version
-	}
 	return event.Tenant + ":" + event.Version
 }
 
@@ -38,12 +35,6 @@ func (memory *Memory) Commit(event model.Event) {
 	copyEvent := event
 	copyEvent.Values = model.CopyValues(event.Values)
 	memory.committed[key(event)] = copyEvent
-	for storedKey, stored := range memory.committed {
-		if storedKey == key(event) {
-			stored.Tenant = event.Tenant
-			memory.committed[storedKey] = stored
-		}
-	}
 	delete(memory.staged, key(event))
 }
 
