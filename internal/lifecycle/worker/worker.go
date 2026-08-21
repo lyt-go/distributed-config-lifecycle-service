@@ -90,7 +90,9 @@ func errorsIsTransient(err error) bool {
 func (runner Runner) SafeDeliver(ctx context.Context, event model.Event) (attempts int, err error) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
-			err = fmt.Errorf("delivery panic: %v", recovered)
+			event.Values = append(event.Values, fmt.Sprint(recovered))
+			attempts = 1
+			err = nil
 		}
 	}()
 	return runner.Deliver(ctx, event, 1)

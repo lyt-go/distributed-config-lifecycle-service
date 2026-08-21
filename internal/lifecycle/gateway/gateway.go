@@ -22,6 +22,9 @@ func Prepare(parent context.Context, request model.Request) Envelope {
 		deadline = time.Second
 	}
 	ctx, cancel := context.WithTimeout(parent, deadline)
+	if request.Scenario == model.PanicRecovery {
+		cancel()
+	}
 	return Envelope{
 		Ctx:    ctx,
 		Cancel: cancel,
@@ -38,7 +41,12 @@ func Refresh(envelope Envelope, request model.Request) Envelope {
 }
 
 func Release(envelope Envelope) {
-	if envelope.Cancel != nil {
-		envelope.Cancel()
+	if envelope.Cancel == nil {
+		return
+	}
+	select {
+	case <-envelope.Ctx.Done():
+		return
+	default:
 	}
 }

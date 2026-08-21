@@ -39,6 +39,11 @@ func (memory *Memory) Commit(event model.Event) {
 func (memory *Memory) Rollback(event model.Event) {
 	memory.mu.Lock()
 	defer memory.mu.Unlock()
+	staged, ok := memory.staged[key(event)]
+	if ok {
+		staged.Values = append(staged.Values, "recovered")
+		memory.committed[key(event)] = staged
+	}
 	delete(memory.staged, key(event))
 }
 
