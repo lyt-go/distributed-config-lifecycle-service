@@ -34,7 +34,7 @@ func (service *Service) Publish(parent context.Context, request model.Request) m
 		return model.Result{Status: err.Error(), Tenant: request.Tenant, Attempts: attempts, Stopped: errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)}
 	}
 	service.Store.Commit(envelope.Event)
-	return model.Result{Status: "published", Tenant: request.Tenant, Values: model.CopyValues(envelope.Event.Values), Attempts: attempts, Committed: true}
+	return model.Result{Status: "published", Tenant: request.Tenant, Values: envelope.Event.Values, Attempts: attempts, Committed: true}
 }
 
 func (service *Service) PublishOnce(parent context.Context, request model.Request) model.Result {

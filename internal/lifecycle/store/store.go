@@ -22,17 +22,13 @@ func key(event model.Event) string { return event.Tenant + ":" + event.Version }
 func (memory *Memory) Stage(event model.Event) {
 	memory.mu.Lock()
 	defer memory.mu.Unlock()
-	copyEvent := event
-	copyEvent.Values = model.CopyValues(event.Values)
-	memory.staged[key(event)] = copyEvent
+	memory.staged[key(event)] = event
 }
 
 func (memory *Memory) Commit(event model.Event) {
 	memory.mu.Lock()
 	defer memory.mu.Unlock()
-	copyEvent := event
-	copyEvent.Values = model.CopyValues(event.Values)
-	memory.committed[key(event)] = copyEvent
+	memory.committed[key(event)] = event
 	delete(memory.staged, key(event))
 }
 
@@ -46,7 +42,6 @@ func (memory *Memory) Snapshot(tenant, version string) (model.Event, bool) {
 	memory.mu.Lock()
 	defer memory.mu.Unlock()
 	event, ok := memory.committed[tenant+":"+version]
-	event.Values = model.CopyValues(event.Values)
 	return event, ok
 }
 

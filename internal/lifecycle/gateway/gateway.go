@@ -28,7 +28,7 @@ func Prepare(parent context.Context, request model.Request) Envelope {
 		Event: model.Event{
 			Tenant:  request.Tenant,
 			Version: request.Version,
-			Values:  model.CopyValues(request.Values),
+			Values:  request.Values,
 		},
 	}
 }

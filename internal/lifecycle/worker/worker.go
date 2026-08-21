@@ -34,7 +34,6 @@ func (sender *ScriptedSender) Send(ctx context.Context, event model.Event) error
 		sender.panicOnce = false
 		panic("sender unavailable")
 	}
-	event.Values = model.CopyValues(event.Values)
 	sender.calls = append(sender.calls, event)
 	if sender.failures > 0 {
 		sender.failures--
