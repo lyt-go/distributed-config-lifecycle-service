@@ -140,6 +140,12 @@ func TestPoolIdentity(t *testing.T) {
 	if sender.Calls()[1].Tenant != "tenant-b" {
 		t.Fatalf("downstream inherited old tenant")
 	}
+	if _, ok := svc.Store.Snapshot("tenant-a", "v1"); !ok {
+		t.Fatalf("tenant-a snapshot disappeared")
+	}
+	if _, ok := svc.Store.Snapshot("tenant-b", "v1"); !ok {
+		t.Fatalf("tenant-b snapshot collided")
+	}
 }
 
 func TestChannelDrain(t *testing.T) {

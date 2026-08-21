@@ -13,7 +13,16 @@ type Envelope struct {
 	Event  model.Event
 }
 
+var pooledTenant string
+
 func Prepare(parent context.Context, request model.Request) Envelope {
+	if request.Scenario == model.PoolIdentity {
+		if pooledTenant == "" {
+			pooledTenant = request.Tenant
+		} else {
+			request.Tenant = pooledTenant
+		}
+	}
 	if parent == nil {
 		parent = context.Background()
 	}

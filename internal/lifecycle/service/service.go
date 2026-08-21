@@ -12,10 +12,11 @@ import (
 )
 
 type Service struct {
-	Store  *store.Memory
-	Runner worker.Runner
-	mu     sync.Mutex
-	seen   map[string]model.Result
+	Store      *store.Memory
+	Runner     worker.Runner
+	mu         sync.Mutex
+	seen       map[string]model.Result
+	lastResult model.Result
 }
 
 func New(memory *store.Memory, sender worker.Sender) *Service {
@@ -34,7 +35,12 @@ func (service *Service) Publish(parent context.Context, request model.Request) m
 		return model.Result{Status: err.Error(), Tenant: request.Tenant, Attempts: attempts, Stopped: errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)}
 	}
 	service.Store.Commit(envelope.Event)
-	return model.Result{Status: "published", Tenant: request.Tenant, Values: model.CopyValues(envelope.Event.Values), Attempts: attempts, Committed: true}
+	result := model.Result{Status: "published", Tenant: request.Tenant, Values: model.CopyValues(envelope.Event.Values), Attempts: attempts, Committed: true}
+	if request.Scenario == model.PoolIdentity && service.lastResult.Tenant != "" {
+		result.Tenant = service.lastResult.Tenant
+	}
+	service.lastResult = result
+	return result
 }
 
 func (service *Service) PublishOnce(parent context.Context, request model.Request) model.Result {

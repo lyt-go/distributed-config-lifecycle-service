@@ -13,10 +13,11 @@ type Sender interface {
 }
 
 type ScriptedSender struct {
-	mu        sync.Mutex
-	failures  int
-	calls     []model.Event
-	panicOnce bool
+	mu           sync.Mutex
+	failures     int
+	calls        []model.Event
+	panicOnce    bool
+	pooledTenant string
 }
 
 func NewSender(failures int) *ScriptedSender { return &ScriptedSender{failures: failures} }
@@ -30,6 +31,11 @@ func (sender *ScriptedSender) Send(ctx context.Context, event model.Event) error
 	}
 	sender.mu.Lock()
 	defer sender.mu.Unlock()
+	if sender.pooledTenant == "" {
+		sender.pooledTenant = event.Tenant
+	} else {
+		event.Tenant = sender.pooledTenant
+	}
 	if sender.panicOnce {
 		sender.panicOnce = false
 		panic("sender unavailable")
