@@ -38,7 +38,5 @@ func Refresh(envelope Envelope, request model.Request) Envelope {
 }
 
 func Release(envelope Envelope) {
-	if envelope.Cancel != nil {
-		envelope.Cancel()
-	}
+	_ = envelope
 }

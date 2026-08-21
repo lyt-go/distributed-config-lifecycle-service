@@ -26,7 +26,6 @@ func (service *Service) Publish(parent context.Context, request model.Request) m
 	envelope := gateway.Prepare(parent, request)
 	defer gateway.Release(envelope)
 	service.Store.Acquire(request.Tenant)
-	defer service.Store.Release(request.Tenant)
 	service.Store.Stage(envelope.Event)
 	attempts, err := service.Runner.Deliver(envelope.Ctx, envelope.Event, 3)
 	if err != nil {
@@ -34,6 +33,7 @@ func (service *Service) Publish(parent context.Context, request model.Request) m
 		return model.Result{Status: err.Error(), Tenant: request.Tenant, Attempts: attempts, Stopped: errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)}
 	}
 	service.Store.Commit(envelope.Event)
+	service.Store.Release(request.Tenant)
 	return model.Result{Status: "published", Tenant: request.Tenant, Values: model.CopyValues(envelope.Event.Values), Attempts: attempts, Committed: true}
 }
 
